@@ -1,0 +1,7 @@
+; SPI master, CPHA=0 — from raspberrypi/pico-examples (BSD-3-Clause).
+; Side-set pin 0 = SCK, OUT pin 0 = MOSI, IN pin 0 = MISO.
+; Autopull/autopush threshold 8, both shift left (MSB first).
+.program spi_cpha0
+.side_set 1
+    out pins, 1 side 0 [1] ; Stall here on empty (sideset proceeds even if
+    in pins, 1  side 1 [1] ; instruction stalls, so we stall with SCK low)

@@ -1,0 +1,10 @@
+; UART transmitter, 8N1 — unmodified from raspberrypi/pico-examples (BSD-3-Clause).
+; 8 SM cycles per bit: set CLKDIV = clk / (8 * baud). OUT pin 0 / side-set pin 0 = TX.
+; OSR shifts right (LSB first).
+.program uart_tx
+.side_set 1 opt
+    pull       side 1 [7]  ; Assert stop bit, or stall with line in idle state
+    set x, 7   side 0 [7]  ; Preload bit counter, assert start bit for 8 clocks
+bitloop:                   ; This loop will run 8 times (8n1 UART)
+    out pins, 1            ; Shift 1 bit from OSR to the first OUT pin
+    jmp x-- bitloop   [6]  ; Each loop iteration is 8 cycles.

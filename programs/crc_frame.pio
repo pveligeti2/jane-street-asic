@@ -1,0 +1,18 @@
+; ProtoEmu extension demo: UART TX that computes a CRC over every bit it sends,
+; then hands the CRC to the host. Configure the CRC unit to snoop OUT
+; (cfg7 crc_src = 1) with e.g. CRC-16/USB: poly 0x8005, width 16.
+; Each frame = 4 bytes; after the frame the raw CRC register is pushed to the
+; RX FIFO (USB-style CRC = ~bitreverse16(value)).
+.program crc_frame
+.side_set 1 opt
+    mov crc, ~null             ; CRC init = all ones          (ProtoEmu)
+    set y, 3                   ; 4 bytes per frame
+byteloop:
+    pull       side 1 [7]
+    set x, 7   side 0 [7]
+bitloop:
+    out pins, 1                ; every OUT bit is absorbed by the CRC unit
+    jmp x-- bitloop   [6]
+    jmp y-- byteloop  side 1 [7]
+    mov isr, crc               ; read CRC register             (ProtoEmu)
+    push block

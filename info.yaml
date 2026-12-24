@@ -3,12 +3,12 @@ project:
   title:        "Programmable Protocol Emulator"      # Project title
   author:       "Praneeth Veligeti"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Tiny firmware-programmable I/O processor for UART/SPI/I2C and beyond"      # One line description of what your project does
+  description:  "RP2040-PIO-compatible programmable protocol engine with a hardware CRC unit, loaded over SPI"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     10000000       # Clock frequency in Hz (or 0 if not applicable)
 
-  # How many tiles your design occupies? A single tile is about 167x108 uM.
-  tiles: "8x4"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2 or 8x2
+  # IHP SG13CMOS5L 8x4 die measures 1724.16 by 710.64 um.
+  tiles: "8x4"
 
   # Your top module name must start with "tt_um_". Make it unique by including your github username:
   top_module:  "tt_um_pveligeti_protoemu"
@@ -18,40 +18,48 @@ project:
   # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
     - "project.v"
-    - "uart_tx.v"
+    - "spi_slave.v"
+    - "host_cmd.v"
+    - "pio_imem.v"
+    - "pio_fifo.v"
+    - "pio_clkdiv.v"
+    - "pio_sync.v"
+    - "pio_sm.v"
+    - "pio_decode.v"
+    - "pio_crc.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "DATA0"
-  ui[1]: ""
-  ui[2]: ""
-  ui[3]: ""
-  ui[4]: ""
-  ui[5]: ""
-  ui[6]: ""
-  ui[7]: ""
+  ui[0]: "SPI_SCK"
+  ui[1]: "SPI_CS_N"
+  ui[2]: "SPI_MOSI"
+  ui[3]: "GPIO8_IN"
+  ui[4]: "GPIO9_IN"
+  ui[5]: "GPIO10_IN"
+  ui[6]: "GPIO11_IN"
+  ui[7]: "GPIO12_IN"
 
   # Outputs
-  uo[0]: "UART_TX"
-  uo[1]: "BUSY"
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
-  uo[6]: ""
-  uo[7]: ""
+  uo[0]: "SPI_MISO"
+  uo[1]: "SM_ENABLED"
+  uo[2]: "SM_STALLED"
+  uo[3]: "TX_FIFO_FULL"
+  uo[4]: "RX_FIFO_NOT_EMPTY"
+  uo[5]: "IRQ0"
+  uo[6]: "IRQ1"
+  uo[7]: "SM_TICK"
 
   # Bidirectional pins
-  uio[0]: "START"
-  uio[1]: ""
-  uio[2]: ""
-  uio[3]: ""
-  uio[4]: ""
-  uio[5]: ""
-  uio[6]: ""
-  uio[7]: ""
+  uio[0]: "GPIO0"
+  uio[1]: "GPIO1"
+  uio[2]: "GPIO2"
+  uio[3]: "GPIO3"
+  uio[4]: "GPIO4"
+  uio[5]: "GPIO5"
+  uio[6]: "GPIO6"
+  uio[7]: "GPIO7"
 
 # Do not change!
 yaml_version: 6

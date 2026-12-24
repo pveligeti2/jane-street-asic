@@ -1,6 +1,6 @@
 # ISA Specification — tt_um_pveligeti_protoemu
 
-Version 0.1 · 2026-09-25 · Status: **draft, novelty decision pending (due Oct 4)**
+Version 1.0 · 2026-12-18 · Status: **implemented** (RTL in `src/`, see `docs/microarch.md`)
 
 ## 1. Summary
 
@@ -97,28 +97,25 @@ Every instruction is 16 bits:
 | PINCTRL | OUT_BASE, OUT_COUNT, SET_BASE, SET_COUNT, SIDESET_BASE, SIDESET_COUNT, IN_BASE |
 | CTRL | SM_ENABLE, SM_RESTART |
 
-## 7. Pin mapping (Tiny Tapeout, draft — finalize in week 7)
+## 7. Pin mapping
 
-| TT pins | Use |
-|---|---|
-| `uio[7:0]` | **PIO GPIO 0–7**: bidirectional, per-pin output-enable (needed for I2C open-drain) |
-| `ui_in[3:0]` | Host SPI slave: SCK, CS_N, MOSI, spare |
-| `uo_out[0]` | Host SPI slave: MISO |
-| `ui_in[7:4]` | PIO GPIO 8–11, input-only (extra inputs for WAIT / IN) |
-| `uo_out[7:1]` | Status / debug (SM running, FIFO flags, PC low bits) |
+See `docs/microarch.md` (Pins). GPIO 0–7 = `uio[7:0]` (bidirectional, pindirs drive `uio_oe`,
+optionally inverted by `oe_invert` for open-drain); GPIO 8–12 = `ui_in[7:3]` (input only);
+host SPI on `ui_in[2:0]` / `uo_out[0]`.
 
-## 8. Implementation phases
+## 8. Implementation status
 
-| Phase | Due | Scope | Proof it works |
-|---|---|---|---|
-| **v0** | Oct 18 | JMP (all conditions except PIN), OUT (PINS, X, Y, NULL, PINDIRS), PULL (block/noblock, ifempty), SET (PINS, X, Y, PINDIRS), NOP, delay, side-set, wrap, integer CLKDIV, 1 SM, TX FIFO | pico-examples `uart_tx` runs, existing UART cocotb test passes |
-| **v1** | Nov 8 | IN, PUSH, WAIT (GPIO/PIN), MOV (all ops), JMP PIN, OUT PC/ISR, autopull/autopush, RX FIFO | `uart_rx`, `spi` programs pass |
-| **v2** | Nov 22 | IRQ, OUT/MOV EXEC, STATUS, host SPI loader, 2+ SMs if area allows | `i2c` program passes, chip driven only through pins |
-| **Novelty** | Dec 6 | See section 9 | Stretch protocol in sim |
+All nine instructions are implemented with delay, side-set (incl. `opt` and
+`pindirs`), wrap, autopull/autopush, IRQ (8 flags, host-clearable), OUT/MOV
+EXEC and host EXEC, plus the CRC extension. Verified at smoke level with the
+unmodified pico-examples `uart_tx`, `uart_rx_mini`, `spi_cpha0` and `i2c`
+programs (`test/test.py`). Deviations from RP2040: `docs/microarch.md`.
 
-Not planned: fractional clock divider, FIFO join, DMA.
+## 9. Novelty
 
-## 9. Novelty — candidates (decide by Oct 4)
+**Decision (2026-12-18): A — CRC snoop unit**, implemented as below. B and C were not built.
+
+### Candidates considered
 
 All use only reserved encodings or config bits, so PIO programs still run unchanged.
 

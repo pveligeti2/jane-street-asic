@@ -1,0 +1,8 @@
+; Minimum 8N1 UART receiver — from raspberrypi/pico-examples (BSD-3-Clause).
+; IN pin 0 = RX. Autopush, threshold 8, IN shifts right: byte lands in [31:24].
+.program uart_rx_mini
+    wait 0 pin 0        ; Wait for start bit
+    set x, 7 [10]       ; Preload bit counter, delay until eye of first data bit
+bitloop:                ; Loop 8 times
+    in pins, 1          ; Sample data
+    jmp x-- bitloop [6] ; Each loop iteration is 8 cycles

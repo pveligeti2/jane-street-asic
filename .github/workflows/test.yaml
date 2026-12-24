@@ -23,6 +23,11 @@ jobs:
         shell: bash
         run: pip install -r test/requirements.txt
 
+      - name: Check all decoder encodings
+        run: |
+          iverilog -g2012 -s check -o "$RUNNER_TEMP/decode" src/pio_decode.v verif/decode/check.sv
+          vvp "$RUNNER_TEMP/decode"
+
       - name: Run tests
         run: |
           cd test

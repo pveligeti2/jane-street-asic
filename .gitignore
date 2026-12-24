@@ -14,3 +14,6 @@ test/gate_level_netlist.v
 formal/uart_tx_*/
 formal/uart_tx/
 *.swp
+
+.venv/
+__pycache__/
