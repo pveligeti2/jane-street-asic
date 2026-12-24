@@ -25,7 +25,7 @@ jobs:
           python3 - <<'PYTHON'
           import json, pathlib
           root = pathlib.Path("runs/wokwi")
-          for path in sorted(root.glob("*/state_out.json")):
+          for path in sorted(root.glob("*/state_out.json"), key=lambda p: p.stat().st_mtime_ns):
               data = json.loads(path.read_text()).get("metrics", {})
               if "design__instance__area" in data:
                   latest = (path, data)
@@ -36,6 +36,12 @@ jobs:
                       "route__drc_errors", "design__instance__count")
               print(f"::notice title=Physical metrics::{path.parent.name} " +
                     " ".join(f"{k}={data[k]}" for k in keys if k in data))
+          for path in root.glob("final/metrics.json"):
+              data = json.loads(path.read_text())
+              for key in ("timing__setup__ws", "timing__hold__ws", "design__instance__area",
+                          "design__instance__utilization", "route__drc_errors", "design__lvs_error__count"):
+                  if key in data:
+                      print(f"::notice title=Final metrics::{key}={data[key]}")
           for path in root.glob("errors.log"):
               for line in path.read_text().splitlines()[-5:]:
                   print("::notice title=Flow diagnostic::" + line[:500])
